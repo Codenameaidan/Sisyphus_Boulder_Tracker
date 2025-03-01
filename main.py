@@ -12,6 +12,18 @@ from boulder_store import BoulderStore
 
 boulder_store = BoulderStore()
 
+header = f"""
+                   _
+                 _/m\\
+                /mmmM\\
+              ◯/mmmmMM\\_
+            _Y/  mmmMMMM\\_    {Fore.LIGHTGREEN_EX}Sisyphus Boulder Tracker{Style.RESET_ALL}
+           /           ..M\\__       V1.0.0    
+       ___/            ......\\
+     _/              .........\\__
+..../              ..............\\....
+"""
+
 def add(args):
     if(len(args) > 0):
         name = args[0]
@@ -159,7 +171,7 @@ def help_command(args):
     print(" ls ............ List all boulders")
     print(" add ........... Add a new boulder")
     print(" push <id> ..... Push a boulder up the hill (mark as completed)")
-    print(" letgo <id> ..   Let go(delete) a boulder")
+    print(" letgo <id> .... Let go(delete) a boulder")
     print(" inspect <id> .. Inspect and edit a boulder")
     print(" clear ......... Clear the terminal screen")
 
@@ -175,7 +187,9 @@ commands = {
 
 def main():
     
-    print("Sisyphus Boulder Tracker")
+    print(header)
+    ls(None)
+    print()
 
     interrupt_count = 0
     while(True):
