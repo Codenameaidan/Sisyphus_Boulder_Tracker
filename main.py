@@ -10,11 +10,6 @@ init()
 from boulder import Boulder
 from boulder_store import BoulderStore
 
-# parser = argparse.ArgumentParser(description="Sisyphus Boulder Tracker")
-# parser.add_argument("command", choices=["add", "ls", "delete", "help"])
-# parser.add_argument("args", nargs="*")
-# args = parser.parse_args()
-
 boulder_store = BoulderStore()
 
 def add(args):
