@@ -5,5 +5,5 @@ Philosophy: This is a utility program which stores tasks as "Boulders". Essentia
 By default, boulders are saved to `data/boulders.json` next to the script. To use a different file, set the `SBT_DATA_FILE` environment variable:
 
 ```
-SBT_DATA_FILE=~/Dropbox/Apps/SBT/boulders.json python3 main.py
+SBT_DATA_FILE=~/path/to/boulders.json python3 main.py
 ```

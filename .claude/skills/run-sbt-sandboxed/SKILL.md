@@ -6,26 +6,25 @@ description: Run or smoke-test the Sisyphus Boulder Tracker REPL against a throw
 # Running Sisyphus Boulder Tracker safely
 
 ## Private data — hard rule
-`boulder_store.DATA_FILE` points at the user's real, private todo data
-(currently an absolute Dropbox path; also `data/boulders.json` in the repo dir).
-**Never read, cat, open, copy, or run the app against either file**, and never run
-`./main.py` / `python main.py` directly — it loads and *saves* that file.
+The data file is chosen by the `SBT_DATA_FILE` env var, falling back to
+`data/boulders.json` in the repo dir. Both the fallback and whatever the user's
+shell exports point at real, private todo data.
+**Never read, cat, open, copy, or run the app against either**, and never run
+`main.py` without setting `SBT_DATA_FILE` to a scratch file *in the same command*.
+The app loads and *saves* the data file. An unset or empty variable falls back to
+the real file, and the user's shell may already export their real path.
 
 ## How to run
-`main.py` does all its work at import time (`boulder_store = BoulderStore()` at
-module level, `main()` at the bottom), and `BoulderStore.save/retrieve` read the
-module-level `DATA_FILE` on each call. So patch `DATA_FILE` before importing `main`:
-
 ```bash
 cd <repo root>
 S=<session scratchpad dir>
 echo '[]' > "$S/test_boulders.json"
-printf 'add Dishes\nwash\n3\n\nls\npush 0\n\n' | .venv/bin/python -c "
-import sys; sys.path.insert(0, '.')
-import boulder_store; boulder_store.DATA_FILE = '$S/test_boulders.json'
-import main"
+printf 'add Dishes\nwash\n3\n\nls\npush 0\n\n' | SBT_DATA_FILE="$S/test_boulders.json" .venv/bin/python main.py
 cat "$S/test_boulders.json"
 ```
+
+Use an absolute path for the scratch file. A relative one resolves against the
+repo dir, not the current directory.
 
 - Seed the test file with whatever fixture boulders you need (`[]` or hand-written
   dicts matching `Boulder.to_dict()`).

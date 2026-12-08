@@ -6,9 +6,10 @@ description: Add, rename, or remove a field on the Boulder model, or change how 
 # Changing the Boulder model or storage
 
 ## Private data — hard rule
-The live JSON file (`boulder_store.DATA_FILE`, an absolute Dropbox path) is the
-user's private todo data. **Never read or open it, or `data/boulders.json`, to
-"check the current shape"**. The schema is fully defined by `Boulder.to_dict()`.
+The live JSON file (`boulder_store.DATA_FILE`, set from the `SBT_DATA_FILE`
+environment variable, default `data/boulders.json`) is the user's private todo
+data. **Never read or open it, or `data/boulders.json`, to "check the current
+shape"**. The schema is fully defined by `Boulder.to_dict()`.
 If you need to know something about the existing data, ask the user.
 
 ## Current model (`boulder.py`)
@@ -28,9 +29,10 @@ If you need to know something about the existing data, ask the user.
   the error and exits without saving. Never reintroduce a silent empty-list
   fallback for a file that exists: with save-on-every-change, the next edit
   would overwrite the user's data.
-- `os.path.join(SCRIPT_DIR, <absolute path>)` just returns the absolute path.
-  `SCRIPT_DIR` is effectively unused right now. Don't "fix" the path without
-  asking, because the user pointed it at Dropbox on purpose for sync.
+- `DATA_FILE` comes from the `SBT_DATA_FILE` env var (`~` expanded; relative
+  paths resolve against `SCRIPT_DIR`), falling back to `data/boulders.json`.
+  The user's real path lives outside the repo (desktop shortcut / shell profile).
+  Never hard-code a personal path in the repo, because it's public on GitHub.
 
 ## Adding a field: must stay backward compatible
 Existing saved files won't have the new key, and `from_dict` uses `data["key"]`
@@ -46,8 +48,6 @@ Renaming/removing a field is a data migration. Propose the approach to the user
 before writing it (e.g. accept both keys in `from_dict` for a while).
 
 ## Known quirks (don't silently fix; mention to the user)
-- In `Boulder.__init__`, the `last_completed is None` default assigns to the
-  local variable *after* `self.last_completed` is set, so it has no effect.
 - Legacy `*.pkl` storage was replaced by JSON (commit a164880). `.pkl` files in
   `data/` are leftovers. Don't reintroduce pickle.
 

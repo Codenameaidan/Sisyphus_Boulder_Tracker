@@ -1,4 +1,3 @@
-import datetime;
 
 class Boulder(object):
     def __init__(self, id, name, description, interval, last_completed, completion_history):
