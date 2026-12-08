@@ -1,16 +1,25 @@
+#!/usr/bin/env python3
+
 import datetime
 import os
 import platform
 import readline
+import sys
 from time import strftime
 
 from colorama import Fore, Back, Style, init
 init()
 
 from boulder import Boulder
-from boulder_store import BoulderStore
+from boulder_store import BoulderStore, BoulderStoreLoadError
 
-boulder_store = BoulderStore()
+try:
+    boulder_store = BoulderStore()
+except BoulderStoreLoadError as e:
+    # Same format as print_error(), which isn't defined yet at this point in the module.
+    print(Fore.LIGHTRED_EX + "! " + str(e) + Style.RESET_ALL)
+    print("Exiting without changes. Fix or restore the file, then restart.")
+    sys.exit(1)
 
 header = f"""
                    _

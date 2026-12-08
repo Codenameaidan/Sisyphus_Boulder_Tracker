@@ -6,8 +6,16 @@ from boulder import Boulder
 # Get the directory of the script
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Build the path to the .json file
-DATA_FILE = os.path.join(SCRIPT_DIR, "data/boulders.json")
+# Data file location: set SBT_DATA_FILE to override, otherwise data/boulders.json next to this script.
+# A relative SBT_DATA_FILE is resolved against the script directory, not the current working directory.
+DATA_FILE = os.path.join(
+    SCRIPT_DIR,
+    os.path.expanduser(os.environ.get("SBT_DATA_FILE") or "data/boulders.json"),
+)
+
+class BoulderStoreLoadError(Exception):
+    """Raised when the data file exists but can't be parsed. The file is left untouched."""
+    pass
 
 class BoulderStore(object):
     def __init__(self):
@@ -22,8 +30,12 @@ class BoulderStore(object):
             with open(DATA_FILE, "r") as f:
                 data = json.load(f)
                 self.boulders = [Boulder.from_dict(boulder_data) for boulder_data in data]
-        except (FileNotFoundError, json.JSONDecodeError):
+        except FileNotFoundError:
+            # First run: no data yet, start empty. The file is created on first save.
             self.boulders = []
+        except json.JSONDecodeError as e:
+            # Don't fall back to an empty list here: the next save would overwrite the user's data.
+            raise BoulderStoreLoadError(f"Could not parse {DATA_FILE}: {e}") from e
 
     def add(self, boulder):
         self.boulders.append(boulder)
